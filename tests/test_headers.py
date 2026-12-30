@@ -184,21 +184,20 @@ def test_get_parameter_missing():
     assert headers.get_parameter("Missing", "charset", "default") == "default"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="get_parameter() matches parameter names by prefix, so 'charset' matches 'charsetx'",
-)
 def test_get_parameter_matches_whole_name():
     headers = Headers({"Content-Type": "text/plain; charsetx=wrong; charset=utf-8"})
 
     assert headers.get_parameter("Content-Type", "charset") == "utf-8"
+    assert headers.get_parameter("Content-Type", "char") is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="get_parameter() cuts a value off at its first '='. RFC 2046 allows '=' in a "
-    "multipart boundary.",
-)
+def test_get_parameter_without_value():
+    headers = Headers({"Content-Type": "text/plain; charset; format=flowed"})
+
+    assert headers.get_parameter("Content-Type", "charset") is None
+    assert headers.get_parameter("Content-Type", "format") == "flowed"
+
+
 def test_get_parameter_value_containing_equals():
     headers = Headers({"Content-Type": 'multipart/form-data; boundary="----=_Part_0"'})
 

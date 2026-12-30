@@ -108,8 +108,11 @@ class Headers(_IFieldStorage):
         if header_value is None:
             return default
         for header_parameter in header_value.split(";"):
-            if header_parameter.strip().startswith(parameter):
-                return header_parameter.strip().split("=")[1].strip('" ')
+            if "=" not in header_parameter:
+                continue
+            key, value = header_parameter.split("=", 1)
+            if key.strip() == parameter:
+                return value.strip('" ')
         return default
 
     def set(self, name: str, value: str):
