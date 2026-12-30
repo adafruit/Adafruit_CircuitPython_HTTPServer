@@ -353,9 +353,12 @@ class Request:
         if cookie_header is None:
             return {}
 
+        # Skip pieces without "=", such as the empty one after a trailing ";".
         return {
             name: value.strip('"')
-            for name, value in [cookie.strip().split("=", 1) for cookie in cookie_header.split(";")]
+            for name, value in [
+                cookie.strip().split("=", 1) for cookie in cookie_header.split(";") if "=" in cookie
+            ]
         }
 
     @property
