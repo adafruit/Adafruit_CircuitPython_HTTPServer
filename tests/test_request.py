@@ -207,15 +207,19 @@ def test_no_cookies(make_request):
     assert make_request(raw_request(GET, "/")).cookies == {}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="request.cookies raises ValueError on a cookie without '=', and on a trailing ';'.",
+@pytest.mark.parametrize(
+    "cookie, expected",
+    [
+        ("flag", {}),
+        ("a=1;", {"a": "1"}),
+        ("a=1; flag; b=2", {"a": "1", "b": "2"}),
+        ("a=1;;b=2", {"a": "1", "b": "2"}),
+    ],
 )
-@pytest.mark.parametrize("cookie", ["flag", "a=1;"])
-def test_lenient_cookie_parsing(make_request, cookie):
+def test_lenient_cookie_parsing(make_request, cookie, expected):
     request = make_request(raw_request(GET, "/", {"Cookie": cookie}))
 
-    assert isinstance(request.cookies, dict)
+    assert request.cookies == expected
 
 
 # JSON
