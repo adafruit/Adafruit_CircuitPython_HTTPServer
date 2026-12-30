@@ -583,20 +583,15 @@ def test_sse_close(new_request):
     assert conn.closed
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="send_event() puts multi-line data in one 'data:' field. The SSE format needs a "
-    "'data:' line for each line of data. Otherwise the later lines are lost.",
-)
 def test_sse_multiline_data(new_request):
     request, conn = new_request()
     sse = SSEResponse(request)
     sse.send_event("line 1\nline 2")
 
     assert bytes(conn.sent) == b"data: line 1\ndata: line 2\n\n"
+    assert dispatched_sse_events(conn.sent.decode()) == [("message", "line 1\nline 2")]
 
 
-@pytest.mark.xfail(strict=True, reason="send_event() omits id=0 and retry=0 because they are falsy")
 def test_sse_zero_id_and_retry(new_request):
     request, conn = new_request()
     sse = SSEResponse(request)
