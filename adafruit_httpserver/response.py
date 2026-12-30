@@ -530,12 +530,13 @@ class SSEResponse(Response):
         :param int retry: (Optional) The time (in milliseconds) to wait before retrying the event.
         :param Dict[str, str] custom_fields: (Optional) Custom fields to be sent with the event.
         """
-        message = f"data: {data}\n"
+        # Each line of data needs its own "data:" field, or the later lines are lost.
+        message = "".join(f"data: {line}\n" for line in str(data).split("\n"))
         if event:
             message += f"event: {event}\n"
-        if id:
+        if id is not None:
             message += f"id: {id}\n"
-        if retry:
+        if retry is not None:
             message += f"retry: {retry}\n"
         if custom_fields:
             for field, value in custom_fields.items():
